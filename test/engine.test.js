@@ -107,3 +107,25 @@ test('palette SVG escapes the brand name', () => {
   assert.match(svg, /^<svg /);
   assert.match(svg, /A&amp;B &lt;Co&gt;/);
 });
+
+test('exported CSS defines every variable and keyframe it uses, under any prefix', () => {
+  const g = E.generate(E.DEFAULTS);
+  const s = {...E.DEFAULTS, prefix: 'acme'};
+  const css = E.tokensCss(g, s) + E.compCss(s);
+  const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  const local = new Set(['--acme-page-side', '--acme-page-detail', '--acme-tab', '--pt-page-side', '--pt-page-detail', '--pt-tab', '--sv-status']);
+  const missing = [...new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))].filter((v) => !defined.has(v) && !local.has(v));
+  assert.deepEqual(missing, []);
+  const kf = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]));
+  const refs = [...css.matchAll(/(?:animation(?:-name)?|--animation-[\w-]+):\s*([\w-]+)/g)].map((m) => m[1]).filter((n) => !n.startsWith('var') && n !== 'none');
+  assert.deepEqual([...new Set(refs)].filter((n) => !kf.has(n)), []);
+  assert.ok(kf.has('acme-fade-in') && !kf.has('pt-fade-in'));
+});
+
+test('tokens.json carries motion, border, layer and breakpoint tokens', () => {
+  const j = JSON.parse(E.tokensJson(E.generate(E.DEFAULTS), E.DEFAULTS));
+  assert.ok(j.animation.duration.length >= 4 && j.animation.easing.length >= 4);
+  assert.deepEqual(j.shadow.tokens.map((x) => x.name), ['shadow-raised', 'shadow-floating', 'shadow-overlay']);
+  assert.ok(j.elevation.tokens.some((x) => x.name === 'z-popover'));
+  assert.ok(j.breakpoint.tokens.some((x) => x.name === 'bp-md'));
+});

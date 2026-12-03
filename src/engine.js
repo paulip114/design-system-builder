@@ -207,7 +207,14 @@ function generate(s) {
     const [l, c, h] = toOklch(hex); D['chart-' + (i + 1)] = l < 0.62 ? ok(0.7, c, h) : hex;
   });
   const [ir, ig, ib] = rgb255(L['ink']);
-  const shadow = {light: `0 8px 24px rgba(${ir},${ig},${ib},0.12), 0 1px 2px rgba(${ir},${ig},${ib},0.08)`, dark: `0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px ${D['line']}`};
+  // Three elevation shadows, tinted with the ink colour in light mode; dark mode adds a hairline so edges stay visible.
+  const tint = (a) => `rgba(${ir},${ig},${ib},${a})`;
+  const shadows = {
+    raised: {light: `0 1px 2px ${tint(0.06)}, 0 2px 8px ${tint(0.05)}`, dark: `0 1px 2px rgba(0,0,0,0.4), 0 0 0 1px ${D['line']}`},
+    floating: {light: `0 4px 12px ${tint(0.1)}, 0 1px 2px ${tint(0.08)}`, dark: `0 4px 12px rgba(0,0,0,0.45), 0 0 0 1px ${D['line']}`},
+    overlay: {light: `0 8px 24px ${tint(0.12)}, 0 1px 2px ${tint(0.08)}`, dark: `0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px ${D['line']}`}
+  };
+  const shadow = shadows.overlay;
   // type scale
   const b = s.base, r = s.ratio, lh = (sz, f) => Math.ceil(sz * f / 4) * 4, hw = s.hWeight;
   const type = [
@@ -230,7 +237,7 @@ function generate(s) {
   const families = {heading: fam(s.heading), body: fam(s.body), mono: `"${s.mono}", ui-monospace, Menlo, monospace`};
   roles.brand = {hex: s.brand, auto: false};
   roles.neutral = {hex: L['ink'], auto: true};
-  return {order: ORDER, L, D, roles, shadow, type, space, control, radius, families, target};
+  return {order: ORDER, L, D, roles, shadow, shadows, type, space, control, radius, families, target};
 }
 
 /* ---------- checks ---------- */
@@ -248,12 +255,19 @@ function pairs(g) {
 }
 
 /* ---------- export formats ---------- */
-const cssVars = (g, mode) => g.order.map((k) => `--${k}: ${(mode === 'dark' ? g.D : g.L)[k]};`).concat(`--shadow-overlay: ${g.shadow[mode]};`);
+const cssVars = (g, mode) => g.order.map((k) => `--${k}: ${(mode === 'dark' ? g.D : g.L)[k]};`)
+  .concat(Object.entries(g.shadows).map(([n, v]) => `--shadow-${n}: ${v[mode]};`));
+/** Motion, border, layer and breakpoint tokens: the same for every brand (synced from @paultech/ui). */
+const X = TPL.TOKENS_EXTRA;
+const extraFlat = () => [...X.border, ...X.borderStyles, ...X.elevation, ...X.breakpoint, ...X.duration, ...X.easing]
+  .map((x) => `--${x.name}: ${x.value};`);
+const extraAnim = (p) => X.animations.map((x) => `--${x.name}: ${x.value.replace(/\bpt-/g, p + '-')};`);
 function flatVars(g, s) {
   return [
     ...g.space.map((x) => `--${x.name}: ${x.v}px;`), ...g.control.map(([n, v]) => `--${n}: ${v}px;`), ...g.radius.map(([n, v]) => `--${n}: ${v}px;`),
     `--font-heading: ${g.families.heading};`, `--font-body: ${g.families.body};`, `--font-sans: ${g.families.body};`, `--font-mono: ${g.families.mono};`, `--heading-weight: ${s.hWeight};`,
-    ...g.type.flatMap((t) => [`--text-${t.name}-size: ${t.size}px;`, `--text-${t.name}-lh: ${t.lh}px;`])
+    ...g.type.flatMap((t) => [`--text-${t.name}-size: ${t.size}px;`, `--text-${t.name}-lh: ${t.lh}px;`]),
+    ...extraFlat(), ...extraAnim(s.prefix)
   ];
 }
 function tokensCss(g, s) {
@@ -263,10 +277,13 @@ function tokensCss(g, s) {
   c += `[data-theme="dark"] {\n  color-scheme: dark;\n${ind(cssVars(g, 'dark'))}\n}\n`;
   c += `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    color-scheme: dark;\n${ind(cssVars(g, 'dark'), 4)}\n  }\n}\n`;
   c += `:root {\n${ind(flatVars(g, s))}\n}\n`;
+  for (const k of X.keyframes) c += `@keyframes ${s.prefix}-${k.name} { ${k.frames} }\n`;
+  c += `@media (prefers-reduced-motion: reduce) {\n  :root {\n${X.duration.map((x) => `    --${x.name}: 0ms;`).join('\n')}\n    --animation-spin: ${s.prefix}-spin 2.4s linear infinite;\n    --animation-shimmer: none;\n    --animation-indeterminate: ${s.prefix}-indeterminate 4s ease-in-out infinite;\n  }\n}\n`;
   for (const t of g.type) c += `.${s.prefix}-text-${t.name} { font-family: var(--font-${t.fam}); font-size: ${t.size}px; line-height: ${t.lh}px; font-weight: ${t.w};${t.ls ? ` letter-spacing: ${t.ls};` : ''} }\n`;
   return c;
 }
-const compCss = (s) => TPL.COMPONENT_CSS.trim().replace(/\.pt-/g, '.' + s.prefix + '-') + '\n';
+const compCss = (s) => TPL.COMPONENT_CSS.trim().replace(/\.pt-/g, '.' + s.prefix + '-')
+  .replace(new RegExp('\\bpt-(' + X.keyframes.map((k) => k.name).join('|') + ')\\b', 'g'), s.prefix + '-$1') + '\n';
 function tokensJson(g, s, usage) {
   usage = usage || {};
   return JSON.stringify({
@@ -279,7 +296,12 @@ function tokensJson(g, s, usage) {
     spacing: {tokens: g.space.map((x) => ({name: x.name, value: x.v + 'px'}))},
     radius: {tokens: g.radius.map(([n, v]) => ({name: n, value: v + 'px'}))},
     size: {tokens: g.control.map(([n, v]) => ({name: n, value: v + 'px'}))},
-    shadow: {tokens: [{name: 'shadow-overlay', value: g.shadow}]}
+    shadow: {tokens: Object.entries(g.shadows).map(([n, v]) => ({name: 'shadow-' + n, value: v}))},
+    animation: {duration: X.duration, easing: X.easing, keyframes: X.keyframes,
+      animations: X.animations.map((x) => ({...x, value: x.value.replace(/\bpt-/g, s.prefix + '-')}))},
+    border: {tokens: X.border, styles: X.borderStyles},
+    elevation: {tokens: X.elevation},
+    breakpoint: {tokens: X.breakpoint}
   }, null, 2) + '\n';
 }
 function tailwind(g, s) {
@@ -289,7 +311,13 @@ function tailwind(g, s) {
     spacing: Object.fromEntries(g.space.map((x) => [x.name.replace('space-', ''), `var(--${x.name})`])),
     borderRadius: {sm: 'var(--radius-sm)', md: 'var(--radius-md)', lg: 'var(--radius-lg)', full: 'var(--radius-pill)'},
     fontFamily: {heading: 'var(--font-heading)', body: 'var(--font-body)', mono: 'var(--font-mono)'},
-    height: Object.fromEntries(g.control.map(([n]) => [n, `var(--${n})`])), boxShadow: {overlay: 'var(--shadow-overlay)'}}}};
+    height: Object.fromEntries(g.control.map(([n]) => [n, `var(--${n})`])), boxShadow: Object.fromEntries(Object.keys(g.shadows).map((n) => [n, `var(--shadow-${n})`])),
+    zIndex: Object.fromEntries(X.elevation.map((x) => [x.name.replace('z-', ''), `var(--${x.name})`])),
+    transitionDuration: Object.fromEntries(X.duration.map((x) => [x.name.replace('duration-', ''), `var(--${x.name})`])),
+    transitionTimingFunction: Object.fromEntries(X.easing.map((x) => [x.name.replace('easing-', ''), `var(--${x.name})`])),
+    animation: Object.fromEntries(X.animations.map((x) => [x.name.replace('animation-', ''), `var(--${x.name})`])),
+    borderWidth: {DEFAULT: 'var(--border-width-thin)', thick: 'var(--border-width-thick)'}},
+    screens: Object.fromEntries(X.breakpoint.map((x) => [x.name.replace('bp-', ''), x.value]))}};
   return `// ${s.name} Tailwind preset. Load tokens.css first, then: presets: [require('./tailwind.preset.js')]\nmodule.exports = ${JSON.stringify(cfg, null, 2)};\n`;
 }
 function scss(g, s) {
@@ -299,6 +327,7 @@ function scss(g, s) {
   out += `$${p}-dark: (\n${g.order.map((k) => `  "${k}": ${g.D[k]},`).join('\n')}\n);\n\n`;
   out += g.space.map((x) => `$${p}-${x.name}: ${x.v}px;`).join('\n') + '\n';
   out += g.radius.map(([n, v]) => `$${p}-${n}: ${v}px;`).join('\n') + '\n';
+  out += [...X.duration, ...X.easing, ...X.border, ...X.elevation, ...X.breakpoint].map((x) => `$${p}-${x.name}: ${x.value};`).join('\n') + '\n';
   out += `$${p}-font-heading: ${g.families.heading};\n$${p}-font-body: ${g.families.body};\n$${p}-font-mono: ${g.families.mono};\n`;
   return out;
 }
