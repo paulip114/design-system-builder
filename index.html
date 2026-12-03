@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Design System Builder</title>
+<meta name="description" content="從 PaulTech 的結構出發，選擇品牌色、中性色、字體、字級、圓角與密度，即時預覽亮暗主題、檢查對比，並匯出 tokens、CSS、Tailwind 與 README。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link id="pvfonts" rel="stylesheet" href="">
+<link rel="stylesheet" href="src/app.css">
+<style id="pvstyle"></style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1><span class="mark" aria-hidden="true">P</span>設計系統建構器</h1>
+    <button class="btn" id="undo" type="button" disabled>復原</button>
+    <button class="btn" id="reset" type="button">重設</button>
+    <button class="btn pri" id="zipTop" type="button">下載 ZIP</button>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="檢視">
+    <button class="tab m-only" role="tab" data-v="settings" aria-selected="false">設定</button>
+    <button class="tab" role="tab" data-v="preview" aria-selected="true">預覽</button>
+    <button class="tab" role="tab" data-v="contrast" aria-selected="false">對比檢查</button>
+    <button class="tab" role="tab" data-v="export" aria-selected="false">匯出</button>
+  </nav>
+  <div class="main" id="main" data-v="preview">
+    <aside class="rail" aria-label="設定">
+      <section class="grp"><h2>起點</h2><div class="presets" id="presets"></div><p class="note">選一組當起點，再往下微調。</p></section>
+      <section class="grp"><h2>基本</h2>
+        <div class="row"><label class="lab" for="f-name">系統名稱</label><input class="in" id="f-name" maxlength="32" autocomplete="off"></div>
+        <div class="row"><label class="lab" for="f-prefix">Class 前綴 <output id="o-prefix"></output></label><input class="in mono" id="f-prefix" maxlength="12" autocomplete="off" spellcheck="false"></div>
+      </section>
+      <section class="grp"><h2>色彩</h2>
+        <div class="row"><label class="lab" for="f-brandhex">品牌色</label><div class="colorrow"><input type="color" id="f-brand" aria-label="品牌色選擇器"><input class="in mono" id="f-brandhex" maxlength="7" spellcheck="false"></div></div>
+        <div class="row"><span class="lab" id="l-neutral">中性色調</span><div class="seg" data-k="neutral" aria-labelledby="l-neutral"><button data-val="pure">純灰</button><button data-val="cool">冷</button><button data-val="warm">暖</button><button data-val="brand">帶品牌色</button></div></div>
+        <label class="chk"><input type="checkbox" id="f-cb"><span>色盲友善狀態色<br><span class="note" style="margin:0">成功改用藍綠，與紅色在色相上拉開。</span></span></label>
+      </section>
+      <section class="grp"><h2>字體</h2>
+        <div class="row"><label class="lab" for="f-heading">標題字體</label><select class="in" id="f-heading"></select></div>
+        <div class="row"><label class="lab" for="f-body">內文字體</label><select class="in" id="f-body"></select></div>
+        <div class="row"><label class="lab" for="f-mono">等寬字體</label><select class="in" id="f-mono"></select></div>
+        <div class="row"><label class="lab" for="f-cjk">中文後備字體</label><select class="in" id="f-cjk"></select></div>
+        <div class="row"><span class="lab" id="l-base">內文字級</span><div class="seg" data-k="base" aria-labelledby="l-base"><button data-val="14">14</button><button data-val="15">15</button><button data-val="16">16</button><button data-val="17">17</button></div></div>
+        <div class="row"><label class="lab" for="f-ratio">字級比例</label><select class="in" id="f-ratio"><option value="1.125">1.125 · 大二度（緊密）</option><option value="1.2">1.2 · 小三度</option><option value="1.25">1.25 · 大三度</option><option value="1.333">1.333 · 完全四度（醒目）</option></select></div>
+        <div class="row"><span class="lab" id="l-hw">標題字重</span><div class="seg" data-k="hWeight" aria-labelledby="l-hw"><button data-val="500">500</button><button data-val="600">600</button><button data-val="700">700</button><button data-val="800">800</button></div></div>
+      </section>
+      <section class="grp"><h2>形狀與間距</h2>
+        <div class="row"><label class="lab" for="f-radius">圓角（中） <output id="o-radius"></output></label><input type="range" id="f-radius" min="0" max="20" step="1"></div>
+        <div class="row"><span class="lab" id="l-den">密度</span><div class="seg" data-k="density" aria-labelledby="l-den"><button data-val="compact">緊湊</button><button data-val="default">標準</button><button data-val="roomy">寬鬆</button></div></div>
+      </section>
+    </aside>
+    <section class="view" id="view"></section>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="src/templates.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

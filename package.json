@@ -1,0 +1,11 @@
+{
+  "name": "design-system-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build a design system from PaulTech's structure: colours, type, shape and density, with live preview, contrast checks and exports.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "npx --yes serve@14.2.4 -l 4173 ."
+  },
+  "license": "UNLICENSED"
+}
