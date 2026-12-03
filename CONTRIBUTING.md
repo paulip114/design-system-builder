@@ -46,4 +46,4 @@ The tests use Node's built-in `node:test` (Node 18 or newer). They cover colour 
 
 - Keep the contrast guarantee: `npm test` must pass.
 - Check the change in light and dark, and at phone width.
-- Keep the app dependency-free apart from JSZip.
+- Keep the app dependency-free apart from JSZip and html-to-image, both loaded from a CDN.
