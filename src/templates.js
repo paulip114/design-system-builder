@@ -229,6 +229,9 @@ select.pt-select { background-image: linear-gradient(45deg, transparent 50%, var
 .pt-spinner-sm { width: 14px; height: 14px; border-width: 2px; }
 .pt-spinner-lg { width: 32px; height: 32px; border-width: 3px; }
 @media (prefers-reduced-motion: reduce) { .pt-btn { transition: none; } .pt-spinner { animation-duration: 2s; } }
+/* Pressed: a small darkening that works on every variant and in both themes. */
+.pt-btn:active:not(:disabled):not(.is-loading), .pt-icon-btn:active:not(:disabled) { filter: brightness(.94); }
+[data-theme="dark"] .pt-btn:active:not(:disabled):not(.is-loading), [data-theme="dark"] .pt-icon-btn:active:not(:disabled) { filter: brightness(1.12); }
 
 .pt-accordion { border-top: var(--border-width-thin) solid var(--line); }
 .pt-accordion-item { border-bottom: var(--border-width-thin) solid var(--line); }
