@@ -30,11 +30,11 @@ English · [繁體中文](README.zh-Hant.md)
 
   | Use case | Modules shown |
   | --- | --- |
-  | Product UI | Colour roles, components, app screen, typography, palette, spacing |
+  | Product UI | Colour roles, components, component library, app screen, typography, palette, spacing |
   | Corporate identity | Colour roles, logo lockups, business card and letterhead, colour specs (HEX / RGB / CMYK / HSL), typography |
   | Marketing | Colour roles, social posts and banners, presentation slides, logo, typography |
   | Data & reports | Colour roles, chart palette, palette, colour specs |
-  | Everything | All 12 modules, for a full brand book |
+  | Everything | All 13 modules, for a full brand book |
 
 - **Typography presets.** Six styles (Modern, Technical, Friendly, Editorial, Classic, Geometric), or pick fonts, base size, scale ratio and heading weight yourself. CJK fallback fonts are supported.
 - **Three languages.** English, 繁體中文 and 简体中文, for the interface, the sample content and the exported README.
@@ -68,7 +68,7 @@ Then open http://localhost:4173. You can also open `index.html` directly from di
 | File | What it is |
 | --- | --- |
 | `tokens.css` | CSS variables for light and dark, plus text-style classes |
-| `components.css` | Buttons, fields, select, checkbox, switch, badges, alerts, tabs, card, table and dialog |
+| `components.css` | The full component stylesheet from `@paultech/ui`: buttons, forms, overlays, navigation, tables, filters, code editor, charts and more. Plain-HTML markup works for the basics (buttons, fields, select, checkbox, switch, badges, alerts, tabs, card, table, dialog) |
 | `tokens.json` | Every token with light and dark values, for tools and pipelines |
 | `tailwind.preset.js` | A Tailwind CSS preset that points at the CSS variables |
 | `variables.scss` | Sass variables, with a map for the dark theme |
@@ -132,6 +132,7 @@ Every push to `main` updates the site, and every pull request gets its own previ
 index.html          app shell
 src/engine.js       colour maths, roles, tokens and export formats (no DOM, shared with the tests)
 src/sheet.js        preview and guidelines modules
+src/templates.js    component CSS and library markup, synced from @paultech/ui (scripts/sync-builder.mjs there)
 src/templates.js    component CSS and guidelines CSS
 src/i18n.js         English, 繁體中文 and 简体中文
 src/app.js          the builder interface

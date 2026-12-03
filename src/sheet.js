@@ -78,6 +78,10 @@ ${card(p, t)}
 <div class="stage"><div class="${p}-dialog" role="dialog" aria-labelledby="pv-dt"><h2 class="${p}-dialog-title" id="pv-dt">${esc(t('sm.dlg'))}</h2><p class="${p}-dialog-desc">${esc(t('sm.dlg.d'))}</p><div class="${p}-dialog-footer"><button class="${p}-btn ${p}-btn-outline">${esc(t('sm.cancel'))}</button><button class="${p}-btn ${p}-btn-danger">${esc(t('sm.delete'))}</button></div></div></div>
 </div>`);
   },
+  library(g, s, c, t) {
+    const html = TPL.LIBRARY_HTML[t('ui.lang')] || TPL.LIBRARY_HTML.en;
+    return sec('library', t, html.replace(/\bpt-/g, s.prefix + '-'));
+  },
   app(g, s, c, t) {
     const p = s.prefix;
     const nav = [1, 2, 3, 4].map((i) => `<div class="am-nav${i === 1 ? ' on' : ''}">${esc(t('sm.nav' + i))}</div>`).join('');

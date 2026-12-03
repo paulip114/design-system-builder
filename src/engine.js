@@ -33,9 +33,9 @@ const STYLES = {
 };
 
 /** Preview modules, and which ones each use case turns on. */
-const MODULES = ['roles', 'palette', 'specs', 'typography', 'components', 'app', 'identity', 'stationery', 'social', 'slide', 'charts', 'shape'];
+const MODULES = ['roles', 'palette', 'specs', 'typography', 'components', 'library', 'app', 'identity', 'stationery', 'social', 'slide', 'charts', 'shape'];
 const USECASES = {
-  ui: ['roles', 'components', 'app', 'typography', 'palette', 'shape'],
+  ui: ['roles', 'components', 'library', 'app', 'typography', 'palette', 'shape'],
   brand: ['roles', 'identity', 'stationery', 'specs', 'typography'],
   marketing: ['roles', 'social', 'slide', 'identity', 'typography'],
   dataviz: ['roles', 'charts', 'palette', 'specs'],
@@ -221,7 +221,7 @@ function generate(s) {
     ['code', Math.max(12, Math.round(b * 0.8125)), 1.55, 400, 'mono', '']
   ].map(([name, size, f, w, fam, ls]) => ({name, size, lh: lh(size, f), w, fam, ls}));
   const mult = {compact: 0.75, default: 1, roomy: 1.25}[s.density];
-  const space = [1, 2, 3, 4, 6, 8, 12, 16].map((k) => ({name: 'space-' + k, v: Math.round(4 * k * mult)}));
+  const space = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((k) => ({name: 'space-' + k, v: Math.round(4 * k * mult)}));
   const md = {compact: 28, default: 32, roomy: 36}[s.density];
   const control = [['control-sm', md - 8], ['control-md', md], ['control-lg', md + 8]];
   const rr = s.radius;
