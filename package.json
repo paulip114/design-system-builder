@@ -1,12 +1,17 @@
 {
   "name": "design-system-builder",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Build a design system from PaulTech's structure: colours, type, shape and density, with live preview, contrast checks and exports.",
+  "description": "Start from any colour and build an accessible design system: colour roles, typography, components and brand guidelines, exported as CSS, JSON, Tailwind, SCSS and Adobe swatches.",
+  "keywords": ["design-system", "design-tokens", "color-palette", "accessibility", "wcag", "tailwind", "brand-guidelines", "oklch"],
+  "repository": {"type": "git", "url": "https://github.com/paulip114/design-system-builder.git"},
+  "homepage": "https://github.com/paulip114/design-system-builder#readme",
+  "bugs": "https://github.com/paulip114/design-system-builder/issues",
   "scripts": {
     "build": "rm -rf _site && mkdir _site && cp -r index.html src _site/",
     "test": "node --test test/*.test.js",
     "start": "npx --yes serve@14.2.4 -l 4173 ."
   },
-  "license": "UNLICENSED"
+  "engines": {"node": ">=18"},
+  "license": "MIT"
 }

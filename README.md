@@ -1,77 +1,147 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="64" height="64" alt="">
+
 # Design System Builder
 
-從 [PaulTech 設計系統](https://github.com/paulip114/paultech-design-system) 的結構出發，動態選擇配色、字體、字級、圓角與密度，即時預覽亮暗主題、檢查對比，並匯出成可以直接放進專案的檔案。
+**Start from any colour. Leave with an accessible design system.**
 
-純靜態網頁：沒有建置步驟、沒有後端，直接打開 `index.html` 就能用。
+Pick a brand colour, and the builder works out primary, secondary and accent colours, a full light and dark palette, a type scale and ready-made components. Every text colour is checked against WCAG. Export it as CSS, JSON, Tailwind, SCSS or Adobe swatches, or as a brand-guidelines page.
 
-## 功能
+[![Tests](https://github.com/paulip114/design-system-builder/actions/workflows/test.yml/badge.svg)](https://github.com/paulip114/design-system-builder/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
+![WCAG AA / AAA](https://img.shields.io/badge/contrast-WCAG%20AA%20%2F%20AAA-6f42c1.svg)
 
-- **起點**：6 組預設（PaulTech、港灣、鈷藍、苔綠、莓紅、石墨），選一組再微調。
-- **色彩**：只要選品牌色，其餘 21 個顏色 token（底色、文字、邊框、品牌淺底、狀態色、focus）在亮、暗兩個主題自動產生。文字色會自動調整明度，確保 WCAG AA（文字 4.5:1、邊框與 focus 3:1）。
-- **中性色調**：純灰／冷／暖／帶品牌色。
-- **色盲友善狀態色**：成功改用藍綠，與紅色在色相上拉開。
-- **字體**：標題、內文、等寬、中文後備字體（Google Fonts）；內文字級 14–17、字級比例 1.125–1.333、標題字重。
-- **形狀與間距**：圓角 0–20px；緊湊／標準／寬鬆密度（影響間距與控制項高度）。
-- **對比檢查**：逐組列出亮、暗主題的對比數值。
-- **復原／重設**；設定存在瀏覽器的 localStorage。
+English · [繁體中文](README.zh-Hant.md)
 
-## 匯出
+<img src="docs/screenshot-builder.png" alt="The builder: setup on the left, colour tuning and the live preview of the colour roles on the right" width="900">
 
-「下載 ZIP」包含：
+</div>
 
-| 檔案 | 用途 |
-| --- | --- |
-| `tokens.css` | CSS 變數（亮／暗主題，跟隨系統或用 `data-theme` 強制）與字級 class |
-| `components.css` | 按鈕、輸入框、Select、Checkbox、Switch、Badge、Card、Tabs、Alert、Dialog、Table 的樣式，class 前綴可自訂 |
-| `tokens.json` | 與 `@paultech/ui` 的 `tokens/tokens.json` 同格式，替換後重新建置即可換掉套件的配色、字體與間距 |
-| `tailwind.preset.js` | Tailwind preset，顏色與間距指向 CSS 變數 |
-| `preview.html` | 可離線打開的樣張 |
-| `README.md` | 自動產生的品牌手冊與對比結果 |
-| `builder-config.json` | 建構器設定；在「匯出」頁「匯入設定…」即可繼續編輯 |
+## Features
 
-## 本機執行
+- **Any starting colour.** Choose one of 14 starting swatches or use the colour picker. Your brand colour is kept exactly as you chose it.
+- **Clear colour roles.** The builder labels each colour, so everyone knows which one is the **brand**, **primary**, **secondary**, **accent** and **neutral** colour, and what each is for. It also suggests a 60 · 30 · 10 balance.
+- **Palette rules built in.** Secondary and accent colours follow a harmony you choose: balanced, analogous, complementary, split complementary, triadic or monochrome. You can override any role with your own colour.
+- **Contrast you can trust.** Text, borders and focus rings are adjusted until they meet WCAG AA (4.5:1) or AAA (7:1) in both light and dark themes. A Contrast tab shows every pair.
+- **Live colour tuning.** In the preview you can switch light and dark, and adjust saturation, neutral tint, dark background depth, neutral tone and a colour-blind safe success colour.
+- **For any kind of design.** Pick a use case, then choose which modules to show:
+
+  | Use case | Modules shown |
+  | --- | --- |
+  | Product UI | Colour roles, components, app screen, typography, palette, spacing |
+  | Corporate identity | Colour roles, logo lockups, business card and letterhead, colour specs (HEX / RGB / CMYK / HSL), typography |
+  | Marketing | Colour roles, social posts and banners, presentation slides, logo, typography |
+  | Data & reports | Colour roles, chart palette, palette, colour specs |
+  | Everything | All 12 modules, for a full brand book |
+
+- **Typography presets.** Six styles (Modern, Technical, Friendly, Editorial, Classic, Geometric), or pick fonts, base size, scale ratio and heading weight yourself. CJK fallback fonts are supported.
+- **Three languages.** English, 繁體中文 and 简体中文, for the interface, the sample content and the exported README.
+- **Works anywhere.** It is a static page with no build step and no tracking. Your settings stay in your browser.
+
+<table>
+<tr>
+<td width="68%"><img src="docs/screenshot-dark.png" alt="Logo lockups and stationery in the dark theme, with an editorial serif style"></td>
+<td width="32%"><img src="docs/screenshot-phone.png" alt="The builder on a phone, in Traditional Chinese"></td>
+</tr>
+</table>
+
+## Quick start
+
+Run it on your own computer:
 
 ```bash
-npm start      # 在 http://localhost:4173 提供靜態檔案
-npm test       # 測試色彩引擎：預設與 1,200 組隨機品牌色的對比、輸出格式
-npm run build  # 產生要部署的 _site/
+git clone https://github.com/paulip114/design-system-builder.git
 ```
 
-也可以直接用瀏覽器打開 `index.html`。
-
-## 部署（Cloudflare Pages）
-
-網站部署在 Cloudflare Pages，由 Cloudflare 直接連 GitHub：推到 `main` 自動更新正式站，每個 PR 會有自己的預覽網址。GitHub Actions 只負責跑測試。
-
-第一次設定：
-
-1. Cloudflare 後台 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，選 `paulip114/design-system-builder`。
-2. 建置設定：
-
-   | 欄位 | 值 |
-   | --- | --- |
-   | Production branch | `main` |
-   | Framework preset | None |
-   | Build command | `npm run build` |
-   | Build output directory | `_site` |
-
-3. **Save and Deploy**。網址為 `<專案名稱>.pages.dev`；自訂網域在專案的 **Custom domains** 加入。
-
-`npm run build` 只把 `index.html` 與 `src/` 複製到 `_site/`，`package.json`、`test/` 與 README 不會公開。Cloudflare 上的網站預設公開；只想給特定的人使用，可以用 Cloudflare Zero Trust 的 **Access** 加上登入限制。
-
-## 結構
-
-```
-index.html          介面骨架
-src/engine.js       色彩運算（OKLCH）、token 產生、各種匯出格式；不碰 DOM，Node 與瀏覽器共用
-src/templates.js    匯出的元件 CSS 與樣張 CSS
-src/app.js          控制項、即時樣張、對比頁、下載
-src/app.css         建構器本身的樣式（使用 PaulTech 的配色）
-test/               engine 的 node:test 測試
+```bash
+cd design-system-builder && npm start
 ```
 
-色彩產生在 OKLCH 色彩空間：中性色固定色相與低彩度、依目標明度取色；文字色從起始明度往深（亮主題）或往淺（暗主題）逐步調整，直到在所有指定底色上達到對比門檻；超出 sRGB 色域時降低彩度。
+Then open http://localhost:4173. You can also open `index.html` directly from disk.
 
-## 與 claude.ai 版本
+## What you get
 
-同一個建構器也發佈在 claude.ai 上。在 claude.ai 裡，下載會改走平台的下載確認；在這個 repo 的靜態版本則是一般的瀏覽器下載。
+**Export ZIP** downloads one folder with all of these files:
+
+| File | What it is |
+| --- | --- |
+| `tokens.css` | CSS variables for light and dark, plus text-style classes |
+| `components.css` | Buttons, fields, select, checkbox, switch, badges, alerts, tabs, card, table and dialog |
+| `tokens.json` | Every token with light and dark values, for tools and pipelines |
+| `tailwind.preset.js` | A Tailwind CSS preset that points at the CSS variables |
+| `variables.scss` | Sass variables, with a map for the dark theme |
+| `palette.ase` | Adobe Swatch Exchange file for Illustrator, Photoshop and InDesign |
+| `palette.svg` | A printable palette sheet with HEX, RGB and CMYK values |
+| `brand-guidelines.html` | A standalone guidelines page with the modules you chose |
+| `README.md` | How to use the files, in your chosen language |
+| `builder-config.json` | Your settings. Import it later to keep editing |
+
+To use the exported files in a web page:
+
+```html
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+
+<button class="ds-btn ds-btn-primary">Create project</button>
+```
+
+```css
+.card {
+  background: var(--surface-0);
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+}
+```
+
+Set `data-theme="dark"` on `<html>` for the dark theme. Without the attribute, pages follow the system setting. The `ds-` class prefix can be changed in the builder.
+
+## How the colours are made
+
+The builder works in [OKLCH](https://oklch.com), a colour space where lightness matches what people see.
+
+1. **Brand** is your colour, unchanged.
+2. **Primary** is the brand if white or dark text on it meets the contrast target. If not, the builder darkens it step by step until it does.
+3. **Secondary** and **accent** are placed around the colour wheel by the harmony rule, then checked the same way.
+4. **Neutrals** take a slight cool, warm or brand tint. Text colours are made lighter or darker until they meet the target on every background they sit on.
+5. **Dark theme** colours are made separately, not by inverting the light ones, and checked again.
+6. Any colour outside the sRGB gamut has its chroma reduced until it fits.
+
+Text placed straight on the exact brand colour cannot always meet the target, because the brand is never changed. The Contrast tab lists this pair as reference only, and the guidelines use primary for anything that carries text.
+
+## Deploy
+
+The site is plain static files. `npm run build` copies `index.html` and `src/` into `_site/`.
+
+**Cloudflare Pages:** in the Cloudflare dashboard go to **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, pick this repository and use these settings:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `_site` |
+
+Every push to `main` updates the site, and every pull request gets its own preview link. Any other static host (Netlify, Vercel, GitHub Pages, S3) works with the same build command and output folder.
+
+## Project structure
+
+```
+index.html          app shell
+src/engine.js       colour maths, roles, tokens and export formats (no DOM, shared with the tests)
+src/sheet.js        preview and guidelines modules
+src/templates.js    component CSS and guidelines CSS
+src/i18n.js         English, 繁體中文 and 简体中文
+src/app.js          the builder interface
+src/app.css         styles for the builder itself
+test/               node:test suites
+```
+
+## Contributing
+
+Issues and pull requests are welcome, and new translations especially so. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests, add a language or add a preview module.
+
+## License
+
+[MIT](LICENSE)
