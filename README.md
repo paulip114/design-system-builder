@@ -34,13 +34,30 @@
 ```bash
 npm start      # 在 http://localhost:4173 提供靜態檔案
 npm test       # 測試色彩引擎：預設與 1,200 組隨機品牌色的對比、輸出格式
+npm run build  # 產生要部署的 _site/
 ```
 
 也可以直接用瀏覽器打開 `index.html`。
 
-## 部署
+## 部署（Cloudflare Pages）
 
-推到 `main` 時，`.github/workflows/pages.yml` 會先跑測試，再部署到 GitHub Pages。第一次需要到 repo 的 **Settings → Pages**，把 **Source** 設成 **GitHub Actions**。
+網站部署在 Cloudflare Pages，由 Cloudflare 直接連 GitHub：推到 `main` 自動更新正式站，每個 PR 會有自己的預覽網址。GitHub Actions 只負責跑測試。
+
+第一次設定：
+
+1. Cloudflare 後台 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，選 `paulip114/design-system-builder`。
+2. 建置設定：
+
+   | 欄位 | 值 |
+   | --- | --- |
+   | Production branch | `main` |
+   | Framework preset | None |
+   | Build command | `npm run build` |
+   | Build output directory | `_site` |
+
+3. **Save and Deploy**。網址為 `<專案名稱>.pages.dev`；自訂網域在專案的 **Custom domains** 加入。
+
+`npm run build` 只把 `index.html` 與 `src/` 複製到 `_site/`，`package.json`、`test/` 與 README 不會公開。Cloudflare 上的網站預設公開；只想給特定的人使用，可以用 Cloudflare Zero Trust 的 **Access** 加上登入限制。
 
 ## 結構
 
