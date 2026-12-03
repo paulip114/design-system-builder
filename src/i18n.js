@@ -5,6 +5,9 @@
 const LANGS = [{id: 'en', name: 'English'}, {id: 'zh-Hant', name: '繁體中文'}, {id: 'zh-Hans', name: '简体中文'}];
 
 const en = {
+  'x.f.preview.png': 'The preview as one image', 'x.png': 'Download PNG', 'x.pngTheme': 'Image theme',
+  'x.pngNote': 'PNG of the modules shown in Preview, {theme} theme, 1200 px wide. It is rendered when you download it.',
+  'msg.rendering': 'Rendering the image…', 'msg.pngfail': 'Could not render the image: {e}',
   'app.title': 'Design System Builder', 'app.tag': 'Start from any colour. Leave with an accessible design system.',
   'lang': 'Language', 'undo': 'Undo', 'reset': 'Reset', 'zip': 'Export ZIP',
   'tab.setup': 'Setup', 'tab.preview': 'Preview', 'tab.contrast': 'Contrast', 'tab.export': 'Export',
@@ -102,6 +105,9 @@ const en = {
 };
 
 const zhHant = {
+  'x.f.preview.png': '整份預覽的圖片', 'x.png': '下載 PNG', 'x.pngTheme': '圖片主題',
+  'x.pngNote': '預覽中所選模組的 PNG，{theme}主題，寬 1200 px。下載時才會產生。',
+  'msg.rendering': '正在產生圖片…', 'msg.pngfail': '無法產生圖片：{e}',
   'app.title': '設計系統建構器', 'app.tag': '從任何顏色開始，得到一套符合無障礙標準的設計系統。',
   'lang': '語言', 'undo': '復原', 'reset': '重設', 'zip': '匯出 ZIP',
   'tab.setup': '設定', 'tab.preview': '預覽', 'tab.contrast': '對比', 'tab.export': '匯出',
@@ -199,6 +205,9 @@ const zhHant = {
 };
 
 const zhHans = {
+  'x.f.preview.png': '整份预览的图片', 'x.png': '下载 PNG', 'x.pngTheme': '图片主题',
+  'x.pngNote': '预览中所选模块的 PNG，{theme}主题，宽 1200 px。下载时才会生成。',
+  'msg.rendering': '正在生成图片…', 'msg.pngfail': '无法生成图片：{e}',
   'app.title': '设计系统构建器', 'app.tag': '从任何颜色开始，得到一套符合无障碍标准的设计系统。',
   'lang': '语言', 'undo': '撤销', 'reset': '重置', 'zip': '导出 ZIP',
   'tab.setup': '设置', 'tab.preview': '预览', 'tab.contrast': '对比', 'tab.export': '导出',

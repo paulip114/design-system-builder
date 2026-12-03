@@ -63,7 +63,7 @@ Then open http://localhost:4173. You can also open `index.html` directly from di
 
 ## What you get
 
-**Export ZIP** downloads one folder with all of these files:
+**Export ZIP** downloads one folder with all of these files. The preview can also be saved on its own as a PNG with **Download PNG**.
 
 | File | What it is |
 | --- | --- |
@@ -77,6 +77,7 @@ Then open http://localhost:4173. You can also open `index.html` directly from di
 | `brand-guidelines.html` | A standalone guidelines page with the modules you chose |
 | `README.md` | How to use the files, in your chosen language |
 | `builder-config.json` | Your settings. Import it later to keep editing |
+| `preview.png` | The whole preview as one image, in the light or dark theme |
 
 To use the exported files in a web page:
 

@@ -85,7 +85,7 @@ ${fld(t('tune.tint'), '<input type="range" min="0" max="2.5" step="0.1" data-k="
 ${fld(t('tune.depth'), '<input type="range" min="0.1" max="0.24" step="0.005" data-k="depth" id="f-depth">', 'o-depth')}
 <label class="chk" style="align-self:center"><input type="checkbox" data-k="cb" id="f-cb">${esc(t('tune.cb'))}</label>
 </div></details>
-<div class="mods"><div class="tune-h"><h2>${esc(t('mod.title'))}</h2><div style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="moddef">${esc(t('mod.defaults'))}</button><button type="button" class="btn sm" data-act="modall">${esc(t('mod.all'))}</button></div></div>
+<div class="mods"><div class="tune-h"><h2>${esc(t('mod.title'))}</h2><div style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="moddef">${esc(t('mod.defaults'))}</button><button type="button" class="btn sm" data-act="modall">${esc(t('mod.all'))}</button><button type="button" class="btn sm" data-act="png">${esc(t('x.png'))}</button></div></div>
 <div class="chips" role="group" aria-label="${esc(t('mod.title'))}">${E.MODULES.map((m) => `<button type="button" class="chip ck" data-mod="${m}" aria-pressed="false">${esc(t('mod.' + m))}</button>`).join('')}</div></div>
 </div>
 <div class="pvwrap"><iframe class="pvframe" id="pvf" title="${esc(t('tab.preview'))}"></iframe></div>`;
@@ -176,7 +176,7 @@ const USAGE = {
   'primary': 'Main actions', 'on-primary': 'Text on primary', 'primary-text': 'Links and primary-coloured text', 'primary-soft': 'Selected and tinted backgrounds',
   'secondary': 'Supporting actions', 'accent': 'Highlights, used sparingly', 'focus': 'Focus ring'
 };
-const FILES = ['tokens.css', 'components.css', 'tokens.json', 'tailwind.preset.js', 'variables.scss', 'palette.svg', 'brand-guidelines.html', 'README.md', 'builder-config.json', 'palette.ase'];
+const FILES = ['tokens.css', 'components.css', 'tokens.json', 'tailwind.preset.js', 'variables.scss', 'palette.svg', 'brand-guidelines.html', 'README.md', 'builder-config.json', 'palette.ase', 'preview.png'];
 const slug = () => (S.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'design-system');
 function readme() {
   const p = S.prefix, rows = ['brand', 'primary', 'secondary', 'accent'].map((r) => `| ${t('role.' + r)} | \`${G.L[r]}\` | ${t('role.' + r + '.d')} |`);
@@ -246,29 +246,31 @@ function fileData(f) {
     case 'README.md': return readme();
     case 'builder-config.json': return JSON.stringify({builder: 'design-system-builder', version: 2, settings: S}, null, 2) + '\n';
     case 'palette.ase': return E.ase(G, S);
+    case 'preview.png': return null;
   }
   return '';
 }
 function buildExport() {
   $('view').innerHTML = `<div class="panel"><h2 id="x-title"></h2><p>${esc(t('x.intro'))}</p>
 <div class="zipcard"><div><strong>${esc(t('x.pkg'))}</strong><ul>${FILES.map((f) => `<li><code>${f}</code> <span>· ${esc(t('x.f.' + f))}</span></li>`).join('')}</ul></div><button class="btn pri" type="button" data-act="zip">${esc(t('zip'))}</button></div>
+<div class="fld" style="max-width:280px;margin-bottom:12px"><span class="lab">${esc(t('x.pngTheme'))}</span><div class="seg" role="group" aria-label="${esc(t('x.pngTheme'))}"><button type="button" data-mode="light">${esc(t('theme.light'))}</button><button type="button" data-mode="dark">${esc(t('theme.dark'))}</button></div></div>
 <div class="files" role="group" aria-label="${esc(t('x.files'))}">${FILES.map((f) => `<button type="button" data-file="${f}" aria-pressed="false">${f}</button>`).join('')}</div>
 <pre class="code" id="code" tabindex="0"></pre>
 <div class="acts"><button class="btn" type="button" data-act="copy" id="copy">${esc(t('x.copy'))}</button><button class="btn" type="button" data-act="dl" id="dlone">${esc(t('x.dl'))}</button><label class="btn" for="imp">${esc(t('x.import'))}</label><input type="file" id="imp" accept=".json,application/json" hidden><span class="msg" id="msg" role="status"></span></div></div>`;
 }
 function updateExport() {
   $('x-title').textContent = t('x.title', {name: S.name});
-  const data = fileData(file), bin = data instanceof Uint8Array;
-  $('code').textContent = bin ? t('x.binary') + `\n\n${data.length} bytes · ASEF` : data;
-  $('copy').disabled = bin;
+  const data = fileData(file), bin = data instanceof Uint8Array, img = data === null;
+  $('code').textContent = img ? t('x.pngNote', {theme: t('theme.' + mode)}) : bin ? t('x.binary') + `\n\n${data.length} bytes · ASEF` : data;
+  $('copy').disabled = bin || img;
   document.querySelectorAll('[data-file]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.file === file)));
-  const allowed = DL === nativeDL || /\.(json|md|svg|html)$/.test(file);
+  const allowed = DL === nativeDL || /\.(json|md|svg|html|png)$/.test(file);
   $('dlone').disabled = !allowed || !DL; $('dlone').title = allowed ? '' : t('x.zipOnly');
 }
 const say = (s) => { const m = $('msg'); if (m) m.textContent = s; };
 
 /* Inside claude.ai the page asks the viewer through the downloads capability; anywhere else it is a normal browser download. */
-const MIME = {json: 'application/json', md: 'text/markdown', svg: 'image/svg+xml', html: 'text/html', css: 'text/css', js: 'text/javascript', scss: 'text/x-scss', ase: 'application/octet-stream', zip: 'application/zip'};
+const MIME = {png: 'image/png', json: 'application/json', md: 'text/markdown', svg: 'image/svg+xml', html: 'text/html', css: 'text/css', js: 'text/javascript', scss: 'text/x-scss', ase: 'application/octet-stream', zip: 'application/zip'};
 const nativeDL = {save: async ({filename, data}) => {
   const blob = data instanceof Blob ? data : new Blob([data], {type: MIME[filename.split('.').pop()] || 'text/plain'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
@@ -282,9 +284,48 @@ async function save(filename, data) {
   try { await DL.save({filename, data}); say(t('msg.saved', {f: filename})); }
   catch (e) { say(e && e.code === 'declined' ? t('msg.cancel') : e && e.code === 'rate_limited' ? t('msg.busy') : t('msg.fail', {e: (e && e.message) || '?'})); }
 }
+/* PNG of the guidelines sheet. Rendered in a throwaway off-screen frame at a fixed desktop width,
+   with html-to-image loaded inside that frame (it expects to run in the document it captures). */
+const H2I = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let pngBusy = false;
+async function renderPng() {
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:fixed;left:-13000px;top:0;width:1200px;height:900px;border:0';
+  document.body.appendChild(f);
+  try {
+    const d = f.contentDocument, w = f.contentWindow;
+    d.open();
+    d.write(`<!doctype html><html data-theme="${mode}" lang="${lang}"><head><meta charset="utf-8"><link rel="stylesheet" crossorigin="anonymous" href="${SH.fontsHref(S)}"><style>html,body{margin:0;background:var(--surface-0)}\n${SH.css(G, S)}</style><script src="${H2I}"><\/script></head><body>${SH.render(G, S, S.modules, t, mode)}</body></html>`);
+    d.close();
+    for (let i = 0; !w.htmlToImage && i < 150; i++) await sleep(100);
+    if (!w.htmlToImage) throw new Error('html-to-image did not load');
+    const el = d.querySelector('.sheet');
+    void el.offsetHeight;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(100);
+    const W = el.scrollWidth, H = el.scrollHeight;
+    // Safari refuses canvases over ~16.7 million pixels; other browsers allow far more.
+    const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const ratio = Math.max(0.5, Math.min(2, Math.sqrt((safari ? 15.5e6 : 60e6) / (W * H))));
+    const blob = await w.htmlToImage.toBlob(el, {pixelRatio: ratio, width: W, height: H, backgroundColor: (mode === 'dark' ? G.D : G.L)['surface-0']});
+    if (!blob) throw new Error('empty image');
+    return blob;
+  } finally { f.remove(); }
+}
+async function savePng() {
+  if (pngBusy) return;
+  pngBusy = true; say(t('msg.rendering'));
+  document.querySelectorAll('[data-act=png]').forEach((b) => { b.disabled = true; });
+  try { await save(`${slug()}-preview-${mode}.png`, await renderPng()); }
+  catch (e) { say(t('msg.pngfail', {e: (e && e.message) || '?'})); }
+  finally { pngBusy = false; document.querySelectorAll('[data-act=png]').forEach((b) => { b.disabled = false; }); }
+}
 async function zip() {
   const z = new window.JSZip(), dir = z.folder(slug());
-  for (const f of FILES) dir.file(f, fileData(f));
+  for (const f of FILES) { if (f !== 'preview.png') dir.file(f, fileData(f)); }
+  try { dir.file('preview.png', await renderPng()); } catch (e) { /* the rest of the package is still useful without the image */ }
   const blob = await z.generateAsync({type: 'blob'});
   if (view !== 'export') { view = 'export'; render(); }
   await save(slug() + '-design-system.zip', blob);
@@ -324,7 +365,7 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const sg = b.closest('.seg[data-k]');
   if (sg) { set({[sg.dataset.k]: b.dataset.val}); return; }
-  if (b.dataset.mode) { mode = b.dataset.mode; sync(); updatePreview(); return; }
+  if (b.dataset.mode) { mode = b.dataset.mode; sync(); if (view === 'export') updateExport(); else updatePreview(); return; }
   if (b.dataset.uc) { lastPush = 0; set({usecase: b.dataset.uc, modules: E.USECASES[b.dataset.uc].slice()}); return; }
   if (b.dataset.start) { set({brand: b.dataset.start}); return; }
   if (b.dataset.style) { lastPush = 0; set({style: b.dataset.style, ...E.STYLES[b.dataset.style]}); return; }
@@ -337,7 +378,8 @@ document.addEventListener('click', async (e) => {
     case 'modall': set({modules: E.MODULES.slice()}); return;
     case 'zip': zip(); return;
     case 'copy': try { await navigator.clipboard.writeText(fileData(file)); say(t('msg.copied', {f: file})); } catch (err) { say(t('msg.clip')); } return;
-    case 'dl': save(file === 'README.md' ? slug() + '-README.md' : slug() + '-' + file, fileData(file)); return;
+    case 'png': savePng(); return;
+    case 'dl': if (file === 'preview.png') { savePng(); return; } save(file === 'README.md' ? slug() + '-README.md' : slug() + '-' + file, fileData(file)); return;
   }
 });
 $('undo').addEventListener('click', () => { if (hist.length) apply(hist.pop()); });

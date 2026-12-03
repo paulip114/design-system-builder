@@ -66,6 +66,9 @@ cd design-system-builder && npm start
 | `brand-guidelines.html` | 包含所選模組的獨立規範頁 |
 | `README.md` | 使用說明（依你選的語言） |
 | `builder-config.json` | 你的設定，之後可以匯入繼續修改 |
+| `preview.png` | 整份預覽的圖片（亮色或暗色） |
+
+預覽也可以用「下載 PNG」單獨存成圖片。
 
 ## 顏色怎麼產生
 
