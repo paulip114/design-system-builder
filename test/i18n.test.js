@@ -45,3 +45,31 @@ test('the sheet renders every module in every language without raw keys', () => 
   const doc = SH.doc(g, s, ['roles'], I.make('zh-Hant'), 'zh-Hant');
   assert.match(doc, /<html lang="zh-Hant"/);
 });
+
+test('the gallery uses the chosen prefix and every colour in roles and palette is editable', () => {
+  const s = E.clean({prefix: 'acme', overrides: {light: {'surface-200': '#eeeeee'}}}), g = E.generate(s), t = I.make('en');
+  const gallery = SH.render(g, s, ['gallery'], t, 'light');
+  assert.match(gallery, /class="acme-btn/);
+  assert.doesNotMatch(gallery, /class="pt-/);
+  assert.match(gallery, /id="g-button"/);
+  const pal = SH.render(g, s, ['roles', 'palette'], t, 'light');
+  for (const k of E.ORDER.filter((k) => !/^on-|-hover$|^ink-inverse$/.test(k))) assert.match(pal, new RegExp(`data-edit="tok:${k}"`), k);
+  for (const r of E.ROLE_TOKENS) assert.match(pal, new RegExp(`data-edit="role:${r}"`), r);
+  assert.equal((pal.match(/class="sw-ed"/g) || []).length, 1);
+  assert.equal((SH.render(g, s, ['palette'], t, 'dark').match(/class="sw-ed"/g) || []).length, 0);
+  assert.deepEqual(SH.parts(g, s, ['palette', 'roles'], t, 'light').map((p) => p.id), ['roles', 'palette']);
+});
+
+test('logo slots show the brand name, or the uploaded logo, never the PaulTech logo', () => {
+  const t = I.make('en'), png = 'data:image/png;base64,iVBORw0KGgo=';
+  const named = E.clean({name: 'Nimbus'}), g = E.generate(named);
+  const html = SH.render(g, named, ['gallery', 'library'], t, 'light');
+  assert.doesNotMatch(html, /PaulTech<span|pt-logo-gap|logo-official/);
+  assert.match(html, /data-brand-logo="full"><span class="bl-mono"[^>]*>N<\/span><span class="ds-logo-name">Nimbus<\/span>/);
+  const wide = E.clean({name: 'Nimbus', logo: png, logoAspect: 4});
+  const withLogo = SH.render(g, wide, ['gallery', 'app'], t, 'light');
+  assert.match(withLogo, /data-brand-logo="full"><img class="bl-img" src="data:image\/png;base64,iVBORw0KGgo="/);
+  assert.match(withLogo, /data-brand-logo="mark"><span class="bl-mono"/, 'a wide logo is not squeezed into a square mark');
+  assert.match(withLogo, /class="am-logo"><img/);
+  assert.match(SH.render(g, E.clean({logo: png, logoAspect: 1}), ['gallery'], t, 'light'), /data-brand-logo="mark"><img/);
+});

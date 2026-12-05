@@ -8,37 +8,50 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='4' fill='%232f5bea'/%3E%3Crect x='17' y='2' width='13' height='13' rx='4' fill='%237b4ec4'/%3E%3Crect x='2' y='17' width='13' height='13' rx='4' fill='%23d5a200'/%3E%3Crect x='17' y='17' width='13' height='13' rx='4' fill='%2394a3b8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<!-- The builder's own interface is built with @paultech/ui (synced into src/vendor). -->
+<link rel="stylesheet" href="src/vendor/paultech-ui.css">
 <link rel="stylesheet" href="src/app.css">
 </head>
-<body>
+<body class="pt-root">
 <div class="app">
-  <header class="top">
-    <a class="logo" href="./">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="13" height="13" rx="4" class="lg1"/><rect x="17" y="2" width="13" height="13" rx="4" class="lg2"/><rect x="2" y="17" width="13" height="13" rx="4" class="lg3"/><rect x="17" y="17" width="13" height="13" rx="4" class="lg4"/></svg>
-      <span><b data-i="app.title">Design System Builder</b><small data-i="app.tag"></small></span>
-    </a>
-    <div class="top-acts">
-      <label class="langsel"><span class="sr" data-i="lang">Language</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
-        <select id="lang"></select>
-      </label>
-      <button class="btn hide-s" type="button" id="undo" data-i="undo">Undo</button>
-      <button class="btn hide-s" type="button" id="reset" data-i="reset">Reset</button>
-      <button class="btn pri" type="button" id="zipTop" data-i="zip">Export ZIP</button>
+  <header class="pt-appheader top">
+    <div class="pt-appheader-logo">
+      <a class="pt-logo pt-logo-md applogo" href="./">
+        <span class="pt-logo-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="13" height="13" rx="4" class="lg1"/><rect x="17" y="2" width="13" height="13" rx="4" class="lg2"/><rect x="2" y="17" width="13" height="13" rx="4" class="lg3"/><rect x="17" y="17" width="13" height="13" rx="4" class="lg4"/></svg></span>
+        <span class="applogo-t"><span class="pt-logo-name" data-i="app.title">Design System Builder</span><small class="applogo-tag" data-i="app.tag"></small></span>
+      </a>
+    </div>
+    <div class="pt-appheader-actions">
+      <a class="builtby" id="builtby" href="https://ui.paultech.cc" target="_blank" rel="noopener noreferrer">
+        <span class="builtby-t" data-i="built.pre">Built by</span>
+        <span class="pt-logo pt-logo-official pt-logo-sm"><span class="pt-logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="1em" height="1em" fill="none" aria-hidden="true"><mask id="pt-logo-gap-top" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"></rect><polygon points="0,0 16,38 0,30 -16,38" transform="translate(18 18) rotate(-30) scale(0.66)" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"></polygon></mask><g mask="url(#pt-logo-gap-top)"><circle cx="18" cy="18" r="6.5" stroke="var(--brand)" stroke-width="2"></circle><circle cx="18" cy="18" r="12.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.45"></circle></g><polygon points="0,0 16,38 0,30 -16,38" transform="translate(18 18) rotate(-30) scale(0.66)" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"></polygon></svg></span><span class="pt-logo-name">PaulTech<span class="pt-logo-cursor" aria-hidden="true">_</span></span></span>
+        <span class="builtby-t" data-i="built.post"></span>
+      </a>
+      <div class="pt-select-wrap langsel">
+        <select id="lang" class="pt-input pt-select" aria-label="Language" data-i-label="lang"></select>
+        <svg class="pt-select-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+      <button class="pt-btn pt-btn-ghost hide-s" type="button" id="undo" data-i="undo">Undo</button>
+      <button class="pt-btn pt-btn-ghost hide-s" type="button" id="reset" data-i="reset">Reset</button>
+      <button class="pt-btn pt-btn-secondary hide-s" type="button" id="pngTop" data-act="png" data-i="x.png">Download PNG</button>
+      <button class="pt-btn pt-btn-primary" type="button" id="zipTop" data-i="zip">Export ZIP</button>
     </div>
   </header>
-  <nav class="tabs" role="tablist" aria-label="Views">
-    <button class="tab m-only" role="tab" type="button" data-v="setup" data-i="tab.setup">Setup</button>
-    <button class="tab" role="tab" type="button" data-v="preview" data-i="tab.preview">Preview</button>
-    <button class="tab" role="tab" type="button" data-v="contrast" data-i="tab.contrast">Contrast</button>
-    <button class="tab" role="tab" type="button" data-v="export" data-i="tab.export">Export</button>
-  </nav>
+  <div class="pt-tabs viewtabs"><div class="pt-tabs-list" role="tablist" aria-label="Views">
+    <button class="pt-tab m-only" role="tab" type="button" data-v="setup" data-i="tab.setup">Setup</button>
+    <button class="pt-tab" role="tab" type="button" data-v="preview" data-i="tab.preview">Preview</button>
+    <button class="pt-tab" role="tab" type="button" data-v="contrast" data-i="tab.contrast">Contrast</button>
+    <button class="pt-tab" role="tab" type="button" data-v="export" data-i="tab.export">Export</button>
+  </div></div>
   <div class="main" id="main" data-v="preview">
     <aside class="rail" id="rail"></aside>
     <section class="view" id="view"></section>
   </div>
 </div>
+<div id="cedit-host"></div>
+<button type="button" class="pt-btn pt-btn-secondary totop" id="totop" data-i-label="totop" aria-label="Back to top" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"></path></svg></button>
+<section class="pt-toasts pt-toasts-bottom-center" id="toasts" data-i-label="toast.region" aria-label="Notifications"></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="src/templates.js"></script>
 <script src="src/engine.js"></script>

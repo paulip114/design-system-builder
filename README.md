@@ -21,20 +21,21 @@ English · [繁體中文](README.zh-Hant.md)
 
 ## Features
 
+- **Your own logo.** Upload an SVG or PNG logo; app headers in the preview use it, or your brand name when there is none.
 - **Any starting colour.** Choose one of 14 starting swatches or use the colour picker. Your brand colour is kept exactly as you chose it.
 - **Clear colour roles.** The builder labels each colour, so everyone knows which one is the **brand**, **primary**, **secondary**, **accent** and **neutral** colour, and what each is for. It also suggests a 60 · 30 · 10 balance.
-- **Palette rules built in.** Secondary and accent colours follow a harmony you choose: balanced, analogous, complementary, split complementary, triadic or monochrome. You can override any role with your own colour.
+- **Palette rules built in.** Secondary and accent colours follow a harmony you choose: balanced, analogous, complementary, split complementary, triadic or monochrome. You can override any role with your own colour, and click any colour in the Colour roles or Palette preview to change it directly.
 - **Contrast you can trust.** Text, borders and focus rings are adjusted until they meet WCAG AA (4.5:1) or AAA (7:1) in both light and dark themes. A Contrast tab shows every pair.
 - **Live colour tuning.** In the preview you can switch light and dark, and adjust saturation, neutral tint, dark background depth, neutral tone and a colour-blind safe success colour.
 - **For any kind of design.** Pick a use case, then choose which modules to show:
 
   | Use case | Modules shown |
   | --- | --- |
-  | Product UI | Colour roles, components, component library, app screen, typography, palette, spacing |
+  | Product UI | Colour roles and palette, then every `@paultech/ui` component, one section each as in the [PaulTech UI gallery](https://ui.paultech.cc) |
   | Corporate identity | Colour roles, logo lockups, business card and letterhead, colour specs (HEX / RGB / CMYK / HSL), typography |
   | Marketing | Colour roles, social posts and banners, presentation slides, logo, typography |
   | Data & reports | Colour roles, chart palette, palette, colour specs |
-  | Everything | All 13 modules, for a full brand book |
+  | Everything | Every module except the component gallery (it keeps the compact component library), for a full brand book |
 
 - **Typography presets.** Six styles (Modern, Technical, Friendly, Editorial, Classic, Geometric), or pick fonts, base size, scale ratio and heading weight yourself. CJK fallback fonts are supported.
 - **Three languages.** English, 繁體中文 and 简体中文, for the interface, the sample content and the exported README.
@@ -132,11 +133,11 @@ Every push to `main` updates the site, and every pull request gets its own previ
 index.html          app shell
 src/engine.js       colour maths, roles, tokens and export formats (no DOM, shared with the tests)
 src/sheet.js        preview and guidelines modules
-src/templates.js    component CSS and library markup, synced from @paultech/ui (scripts/sync-builder.mjs there)
-src/templates.js    component CSS and guidelines CSS
+src/templates.js    component CSS, library and gallery markup, synced from @paultech/ui (scripts/sync-builder.mjs there); guidelines CSS
+src/vendor/         @paultech/ui stylesheet for the builder's own interface (synced too; do not edit)
 src/i18n.js         English, 繁體中文 and 简体中文
 src/app.js          the builder interface
-src/app.css         styles for the builder itself
+src/app.css         layout for the builder itself (its components are @paultech/ui)
 test/               node:test suites
 ```
 

@@ -33,21 +33,25 @@ const STYLES = {
 };
 
 /** Preview modules, and which ones each use case turns on. */
-const MODULES = ['roles', 'palette', 'specs', 'typography', 'components', 'library', 'app', 'identity', 'stationery', 'social', 'slide', 'charts', 'shape'];
+const MODULES = ['roles', 'palette', 'specs', 'typography', 'components', 'library', 'gallery', 'app', 'identity', 'stationery', 'social', 'slide', 'charts', 'shape'];
 const USECASES = {
-  ui: ['roles', 'components', 'library', 'app', 'typography', 'palette', 'shape'],
+  // Product UI reads like the @paultech/ui gallery: the colours first, then every component.
+  ui: ['roles', 'palette', 'gallery'],
   brand: ['roles', 'identity', 'stationery', 'specs', 'typography'],
   marketing: ['roles', 'social', 'slide', 'identity', 'typography'],
   dataviz: ['roles', 'charts', 'palette', 'specs'],
-  all: MODULES.slice()
+  // The gallery is large; Everything keeps the compact component library instead.
+  all: MODULES.filter((m) => m !== 'gallery')
 };
+/** The Product UI modules before the gallery existed, so saved settings that still use them can move to the new default. */
+const OLD_UI = ['roles', 'components', 'library', 'app', 'typography', 'palette', 'shape'];
 
 /** Hue offsets (degrees) for [secondary, accent] per harmony. */
 const HARMONIES = {auto: [32, 180], analogous: [30, -30], complementary: [180, 30], split: [150, 210], triadic: [120, 240], mono: [0, 0]};
 
 const DEFAULTS = Object.assign({
-  name: 'Acme', prefix: 'ds', brand: '#2f5bea', usecase: 'ui', modules: USECASES.ui.slice(),
-  harmony: 'auto', primary: '', secondary: '', accent: '',
+  name: 'Acme', prefix: 'ds', logo: '', logoAspect: 1, brand: '#2f5bea', usecase: 'ui', modules: USECASES.ui.slice(),
+  harmony: 'auto', primary: '', secondary: '', accent: '', overrides: {light: {}, dark: {}},
   sat: 1, tint: 1, depth: 0.165, contrast: 'AA', neutral: 'cool', cb: false, style: 'modern', cjk: ''
 }, STYLES.modern);
 
@@ -104,6 +108,9 @@ const rgb255 = (hex) => hexRgb(hex).map((v) => Math.round(v * 255));
 
 /* ---------- settings ---------- */
 const HEX = /^#[0-9a-f]{6}$/i;
+/** An uploaded logo is kept as a data URL in the settings (and so in localStorage): SVG, PNG, WebP or JPEG, about 400 KB at most. */
+const LOGO_URL = /^data:image\/(svg\+xml|png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/;
+const LOGO_BYTES = 400 * 1024, LOGO_MAX = Math.ceil(LOGO_BYTES * 4 / 3) + 40;
 function clean(raw) {
   raw = raw || {};
   const d = DEFAULTS, o = {};
@@ -111,9 +118,13 @@ function clean(raw) {
   o.name = String(o.name).slice(0, 32).trim() || 'Untitled';
   o.prefix = (String(o.prefix).toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/^[^a-z]+/, '') || 'ds').slice(0, 12);
   o.brand = HEX.test(o.brand) ? o.brand.toLowerCase() : d.brand;
+  o.logo = typeof o.logo === 'string' && o.logo.length <= LOGO_MAX && LOGO_URL.test(o.logo) ? o.logo : '';
+  o.logoAspect = o.logo ? clamp(+o.logoAspect || 1, 0.2, 12) : 1;
   for (const k of ['primary', 'secondary', 'accent']) o[k] = HEX.test(o[k]) ? o[k].toLowerCase() : '';
   if (!USECASES[o.usecase]) o.usecase = d.usecase;
   o.modules = Array.isArray(o.modules) ? MODULES.filter((m) => o.modules.includes(m)) : d.modules.slice();
+  if (o.usecase === 'ui' && o.modules.length === OLD_UI.length && OLD_UI.every((m) => o.modules.includes(m))) o.modules = USECASES.ui.slice();
+  o.overrides = cleanOverrides(o.overrides);
   if (!HARMONIES[o.harmony]) o.harmony = d.harmony;
   if (!['pure', 'cool', 'warm', 'brand'].includes(o.neutral)) o.neutral = d.neutral;
   if (!['AA', 'AAA'].includes(o.contrast)) o.contrast = 'AA';
@@ -131,6 +142,16 @@ function clean(raw) {
   o.density = ['compact', 'default', 'roomy'].includes(o.density) ? o.density : 'default';
   o.radius = clamp(Math.round(+o.radius || 0), 0, 24);
   return o;
+}
+
+/** Colours edited one by one in the preview: {light: {token: hex}, dark: {token: hex}}. Unknown tokens and bad values are dropped. */
+function cleanOverrides(raw) {
+  const out = {light: {}, dark: {}};
+  for (const m of ['light', 'dark']) {
+    const src = raw && typeof raw === 'object' && raw[m] && typeof raw[m] === 'object' ? raw[m] : {};
+    for (const k of ORDER) if (HEX.test(src[k])) out[m][k] = src[k].toLowerCase();
+  }
+  return out;
 }
 
 /* ---------- generator ---------- */
@@ -206,6 +227,15 @@ function generate(s) {
     L['chart-' + (i + 1)] = hex;
     const [l, c, h] = toOklch(hex); D['chart-' + (i + 1)] = l < 0.62 ? ok(0.7, c, h) : hex;
   });
+  // Colours edited by hand win over the generated ones. Text on an edited fill is re-picked unless it was edited too.
+  const ov = s.overrides || {light: {}, dark: {}};
+  for (const [T, m] of [[L, 'light'], [D, 'dark']]) {
+    const o = ov[m] || {};
+    for (const k of ORDER) if (o[k]) T[k] = o[k];
+    for (const k of ['brand', 'primary', 'secondary', 'accent']) {
+      if (o[k] && !o['on-' + k]) T['on-' + k] = contrast(L['ink'], T[k]) >= contrast('#ffffff', T[k]) ? L['ink'] : '#ffffff';
+    }
+  }
   const [ir, ig, ib] = rgb255(L['ink']);
   // Three elevation shadows, tinted with the ink colour in light mode; dark mode adds a hairline so edges stay visible.
   const tint = (a) => `rgba(${ir},${ig},${ib},${a})`;
@@ -371,7 +401,7 @@ function paletteSvg(g, s, labels) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Helvetica, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#ffffff"/><text x="32" y="72" font-size="36" font-weight="700" fill="${ink}">${e(s.name)}</text>${out}</svg>\n`;
 }
 
-const api = {FONTS, MONOS, CJKS, STARTS, STYLES, MODULES, USECASES, HARMONIES, DEFAULTS, ORDER,
+const api = {LOGO_BYTES, FONTS, MONOS, CJKS, STARTS, STYLES, MODULES, USECASES, HARMONIES, DEFAULTS, ORDER, ROLE_TOKENS: ['brand', 'primary', 'secondary', 'accent'],
   clean, toOklch, ok, contrast, solve, toCmyk, toHsl, rgb255, generate, pairs,
   cssVars, flatVars, tokensCss, compCss, tokensJson, tailwind, scss, ase, paletteSvg};
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DSEngine = api;

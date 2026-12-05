@@ -25,11 +25,16 @@ The tests use Node's built-in `node:test` (Node 18 or newer). They cover colour 
 | Path | What it does |
 | --- | --- |
 | `src/engine.js` | Colour maths (OKLCH), colour roles, tokens and every export format. No DOM; shared by the browser and the tests. |
-| `src/templates.js` | Component CSS shipped in exports, and the CSS for the guidelines sheet. |
+| `src/templates.js` | Component CSS shipped in exports, the component library and gallery markup, and the CSS for the guidelines sheet. Everything except `SHEET_CSS` is written by `scripts/sync-builder.mjs` in `@paultech/ui`; do not edit it by hand. |
+| `src/vendor/paultech-ui.css` | The `@paultech/ui` stylesheet the builder's own interface uses. Also written by the sync script. |
 | `src/sheet.js` | Renders each preview module (roles, palette, identity, charts…) as HTML. |
 | `src/i18n.js` | UI strings and sample content for every language. |
 | `src/app.js` | The builder UI. |
-| `src/app.css` | Styles for the builder itself. |
+| `src/app.css` | Layout for the builder itself. Its buttons, fields, tabs, toggles and popovers are plain-HTML `@paultech/ui` markup; use those classes rather than new styles. |
+
+## Update @paultech/ui
+
+In a checkout of `@paultech/ui` next to this repository, run `npm run sync-builder` (or `node scripts/sync-builder.mjs <path to this repo>`). It rewrites the synced parts of `src/templates.js` and `src/vendor/paultech-ui.css`. Run `npm test` here afterwards.
 
 ## Add a language
 

@@ -67,6 +67,45 @@ test('every use case lists known modules', () => {
   }
 });
 
+test('Product UI shows the colours first, then the gallery; Everything leaves the gallery out', () => {
+  assert.deepEqual(E.USECASES.ui, ['roles', 'palette', 'gallery']);
+  assert.ok(!E.USECASES.all.includes('gallery'));
+  assert.deepEqual(E.USECASES.all, E.MODULES.filter((m) => m !== 'gallery'));
+  // Saved settings still on the old Product UI default move to the new one; a custom selection is kept.
+  const old = ['roles', 'components', 'library', 'app', 'typography', 'palette', 'shape'];
+  assert.deepEqual(E.clean({usecase: 'ui', modules: old}).modules, E.USECASES.ui);
+  assert.deepEqual(E.clean({usecase: 'ui', modules: ['roles', 'library']}).modules, ['roles', 'library']);
+});
+
+test('colours edited by hand override one token in one theme', () => {
+  const s = E.clean({overrides: {light: {'surface-100': '#ABCDEF', 'nope': '#000000', ink: 'red'}, dark: {line: '#123456'}}});
+  assert.deepEqual(s.overrides, {light: {'surface-100': '#abcdef'}, dark: {line: '#123456'}});
+  const base = E.generate(E.clean({})), g = E.generate(s);
+  assert.equal(g.L['surface-100'], '#abcdef');
+  assert.equal(g.D['surface-100'], base.D['surface-100']);
+  assert.equal(g.D.line, '#123456');
+  assert.equal(g.L.line, base.L.line);
+  assert.match(E.tokensCss(g, s), /--surface-100: #abcdef;/);
+  assert.deepEqual(E.clean({overrides: 'x'}).overrides, {light: {}, dark: {}});
+});
+
+test('clean() keeps an uploaded logo only as a small image data URL', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  assert.equal(E.clean({logo: png, logoAspect: 3}).logo, png);
+  assert.equal(E.clean({logo: png, logoAspect: 3}).logoAspect, 3);
+  assert.equal(E.clean({logo: 'data:text/html;base64,PGI+'}).logo, '');
+  assert.equal(E.clean({logo: 'javascript:alert(1)'}).logo, '');
+  assert.equal(E.clean({logo: 'data:image/png;base64,' + 'A'.repeat(E.LOGO_BYTES * 2)}).logo, '');
+  assert.equal(E.clean({logoAspect: 5}).logoAspect, 1);
+});
+
+test('text on an edited fill is re-picked unless it was edited too', () => {
+  const dark = E.generate(E.clean({overrides: {dark: {primary: '#111111'}}}));
+  assert.equal(dark.D['on-primary'], '#ffffff');
+  const pinned = E.generate(E.clean({overrides: {dark: {primary: '#111111', 'on-primary': '#ff0000'}}}));
+  assert.equal(pinned.D['on-primary'], '#ff0000');
+});
+
 test('CSS exports cover every token and apply the prefix', () => {
   const s = E.clean({prefix: 'acme'}), g = E.generate(s), css = E.tokensCss(g, s);
   for (const k of E.ORDER) assert.match(css, new RegExp(`--${k}: #[0-9a-f]{6};`));
