@@ -52,7 +52,7 @@ const range = (id, k, min, max, step) => `<input type="range" min="${min}" max="
 const badge = (text, tone) => `<span class="pt-badge${tone ? ' pt-badge-' + tone : ''}">${esc(text)}</span>`;
 const INFO = '<svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 7.5v4M8 5h.01"></path></svg>';
 const LOGO = (id) => `<span class="pt-logo pt-logo-official pt-logo-sm"><span class="pt-logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="1em" height="1em" fill="none" aria-hidden="true"><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"></rect><polygon points="0,0 16,38 0,30 -16,38" transform="translate(18 18) rotate(-30) scale(0.66)" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"></polygon></mask><g mask="url(#${id})"><circle cx="18" cy="18" r="6.5" stroke="var(--brand)" stroke-width="2"></circle><circle cx="18" cy="18" r="12.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.45"></circle></g><polygon points="0,0 16,38 0,30 -16,38" transform="translate(18 18) rotate(-30) scale(0.66)" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"></polygon></svg></span><span class="pt-logo-name">PaulTech<span class="pt-logo-cursor" aria-hidden="true">_</span></span></span>`;
-const PT_URL = 'https://ui.paultech.cc';
+const PT_URL = 'https://paultech.cc';
 
 /* ---------- setup rail ---------- */
 function buildRail() {
@@ -83,7 +83,7 @@ ${group(t('f.weight'), seg('hWeight', [[500, '500'], [600, '600'], [700, '700'],
 <div class="grp"><h2 class="gh"><span class="n">5</span>${esc(t('s.shape'))}</h2>
 ${field('f-radius', t('f.radius'), range('f-radius', 'radius', 0, 24, 1), 'o-radius')}
 ${group(t('f.density'), seg('density', ['compact', 'default', 'roomy'].map((d) => [d, t('density.' + d)]), t('f.density')))}</div>
-<div class="railfoot"><a class="builtby" href="${PT_URL}" target="_blank" rel="noopener noreferrer"><span class="builtby-t">${esc(t('built.pre'))}</span>${LOGO('pt-logo-gap-rail')}${t('built.post') ? `<span class="builtby-t">${esc(t('built.post'))}</span>` : ''}</a><span>${esc(t('built.with', {v: TPL.PT_VERSION || ''}))}</span></div>`;
+<div class="railfoot"><a class="builtby" href="${PT_URL}" aria-label="${esc(t('built.aria'))}" target="_blank" rel="noopener noreferrer"><span class="builtby-t">${esc(t('built.pre'))}</span>${LOGO('pt-logo-gap-rail')}${t('built.post') ? `<span class="builtby-t">${esc(t('built.post'))}</span>` : ''}</a><span>${esc(t('built.with', {v: TPL.PT_VERSION || ''}))}</span></div>`;
 }
 
 /* ---------- preview ---------- */
