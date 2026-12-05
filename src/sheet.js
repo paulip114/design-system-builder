@@ -15,27 +15,46 @@ const ICON = {
 };
 const initial = (name) => ([...String(name).trim()][0] || 'A').toUpperCase();
 
+/** Logo heights (px) for the sm / md / lg logo sizes. */
+const LOGO_H = {sm: 20, md: 24, lg: 32};
+/** The brand's logo for a header: the uploaded image, or a monogram with the brand name when there is none.
+    `mark` asks for the symbol alone: the image when it is roughly square, otherwise the monogram. */
+function brandLogo(s, variant, h) {
+  const name = esc(s.name), img = s.logo && (variant === 'full' || s.logoAspect <= 1.5);
+  if (img) return `<img class="bl-img" src="${s.logo}" alt="${name}" style="height:${h}px;max-width:${Math.round(h * 8)}px">`;
+  const mono = `<span class="bl-mono" style="width:${h}px;height:${h}px;font-size:${Math.round(h * 0.55)}px"${variant === 'full' ? ' aria-hidden="true"' : ` role="img" aria-label="${name}"`}>${esc(initial(s.name))}</span>`;
+  return variant === 'full' ? `${mono}<span class="pt-logo-name">${name}</span>` : mono;
+}
+/** Fill the empty logo slots that the synced markup leaves (data-brand-logo). Runs before the class prefix is applied. */
+const fillLogos = (html, s) => html.replace(/<(a|span)([^>]*?) data-brand-logo="(full|mark)"((?: data-brand-size="\d+")?)><\/\1>/g, (m, tag, attrs, variant, size) => {
+  const k = (attrs.match(/pt-logo-(sm|md|lg)/) || [])[1] || 'md', px = size ? +size.match(/\d+/)[0] : LOGO_H[k];
+  return `<${tag}${attrs} data-brand-logo="${variant}">${brandLogo(s, variant, px)}</${tag}>`;
+});
+
 function sec(id, t, body) {
   return `<section data-mod="${id}"><h2 class="sec">${esc(t('mod.' + id))}</h2><p class="sec-d">${esc(t('mod.' + id + '.d'))}</p>${body}</section>`;
 }
 
+/* Colours in the roles and palette modules carry data-edit: "role:<name>" edits a role colour (both themes follow),
+   "tok:<token>" edits one token in the theme on screen. The builder makes them clickable; elsewhere the attribute does nothing. */
+const edited = (s, mode, k) => !!(s.overrides && s.overrides[mode === 'dark' ? 'dark' : 'light'][k]);
 const R = {
-  roles(g, s, c, t) {
-    const card = (r, bg, fg, hex, auto) => `<div class="role"><div class="role-sw" style="background:var(--${bg});color:var(--${fg})"><b>${esc(t('role.' + r))}</b><span>${hex}${auto === null ? '' : ' · ' + esc(t(auto ? 'role.auto' : 'role.custom'))}</span></div><div class="role-m">${esc(t('role.' + r + '.d'))}</div></div>`;
-    const cards = card('brand', 'brand', 'on-brand', c.brand, null) +
-      ['primary', 'secondary', 'accent'].map((r) => card(r, r, 'on-' + r, c[r], g.roles[r].auto)).join('') +
-      card('neutral', 'ink', 'ink-inverse', c.ink, null);
-    const mix = `<div class="mix" role="img" aria-label="${esc(t('mix.title'))}"><i style="flex:60;background:var(--surface-100);color:var(--ink)">60% ${esc(t('role.neutral'))}</i><i style="flex:30;background:var(--primary);color:var(--on-primary)">30% ${esc(t('role.primary'))}</i><i style="flex:10;background:var(--accent);color:var(--on-accent)">10%</i></div>`;
+  roles(g, s, c, t, mode) {
+    const card = (r, bg, fg, hex, auto, edit) => `<div class="role" data-edit="${edit}" data-label="${esc(t('role.' + r))}"><div class="role-sw" style="background:var(--${bg});color:var(--${fg})"><b>${esc(t('role.' + r))}</b><span>${hex}${auto === null ? '' : ' · ' + esc(t(auto ? 'role.auto' : 'role.custom'))}</span></div><div class="role-m">${esc(t('role.' + r + '.d'))}</div></div>`;
+    const cards = card('brand', 'brand', 'on-brand', c.brand, null, 'role:brand') +
+      ['primary', 'secondary', 'accent'].map((r) => card(r, r, 'on-' + r, c[r], g.roles[r].auto, 'role:' + r)).join('') +
+      card('neutral', 'ink', 'ink-inverse', c.ink, edited(s, mode, 'ink') ? false : null, 'tok:ink');
+    const mix = `<div class="mix" role="img" aria-label="${esc(t('mix.title'))}"><i data-edit="tok:surface-100" data-label="surface-100" style="flex:60;background:var(--surface-100);color:var(--ink)">60% ${esc(t('role.neutral'))}</i><i data-edit="role:primary" data-label="${esc(t('role.primary'))}" style="flex:30;background:var(--primary);color:var(--on-primary)">30% ${esc(t('role.primary'))}</i><i data-edit="role:accent" data-label="${esc(t('role.accent'))}" style="flex:10;background:var(--accent);color:var(--on-accent)">10%</i></div>`;
     return sec('roles', t, `<div class="roles">${cards}</div><p class="grp-t">${esc(t('mix.title'))}</p>${mix}`);
   },
-  palette(g, s, c, t) {
+  palette(g, s, c, t, mode) {
     const groups = [
       ['pal.neutral', ['surface-0', 'surface-100', 'surface-200', 'line', 'line-strong', 'ink-muted', 'ink']],
       ['pal.roles', ['brand', 'primary', 'primary-text', 'primary-soft', 'secondary', 'secondary-text', 'secondary-soft', 'accent', 'accent-text', 'accent-soft']],
       ['pal.status', ['info', 'info-soft', 'success', 'success-soft', 'warning', 'warning-soft', 'danger', 'danger-soft', 'focus']],
       ['pal.chart', ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6']]
     ];
-    return sec('palette', t, groups.map(([k, keys]) => `<p class="grp-t">${esc(t(k))}</p><div class="swatches">${keys.map((x) => `<div class="sw"><i style="background:var(--${x})"></i><b>${x}</b><code>${c[x]}</code></div>`).join('')}</div>`).join(''));
+    return sec('palette', t, groups.map(([k, keys]) => `<p class="grp-t">${esc(t(k))}</p><div class="swatches">${keys.map((x) => `<div class="sw" data-edit="tok:${x}" data-label="${x}"><i style="background:var(--${x})"></i><b>${x}${edited(s, mode, x) ? `<span class="sw-ed">${esc(t('pal.edited'))}</span>` : ''}</b><code>${c[x]}</code></div>`).join('')}</div>`).join(''));
   },
   specs(g, s, c, t) {
     const rows = [['brand', 'role.brand'], ['primary', 'role.primary'], ['secondary', 'role.secondary'], ['accent', 'role.accent'], ['ink', 'role.neutral'], ['surface-0', 'spec.surface']].map(([k, lab]) => {
@@ -80,13 +99,17 @@ ${card(p, t)}
   },
   library(g, s, c, t) {
     const html = TPL.LIBRARY_HTML[t('ui.lang')] || TPL.LIBRARY_HTML.en;
-    return sec('library', t, html.replace(/\bpt-/g, s.prefix + '-'));
+    return sec('library', t, fillLogos(html, s).replace(/\bpt-/g, s.prefix + '-'));
+  },
+  gallery(g, s, c, t) {
+    const all = TPL.GALLERY_HTML || {}, html = all[t('ui.lang')] || all.en || '';
+    return sec('gallery', t, `<div class="gal">${fillLogos(html, s).replace(/\bpt-/g, s.prefix + '-')}</div>`);
   },
   app(g, s, c, t) {
     const p = s.prefix;
     const nav = [1, 2, 3, 4].map((i) => `<div class="am-nav${i === 1 ? ' on' : ''}">${esc(t('sm.nav' + i))}</div>`).join('');
     const kpi = (i, v, d, k) => `<div class="kpi"><small>${esc(t('sm.kpi' + i))}</small><b>${v}</b><span class="${p}-badge ${p}-badge-${k}">${d}</span></div>`;
-    return sec('app', t, `<div class="am"><div class="am-side"><div class="am-logo"><span class="mono-m">${esc(initial(s.name))}</span>${esc(s.name)}</div>${nav}</div>
+    return sec('app', t, `<div class="am"><div class="am-side"><div class="am-logo">${s.logo ? brandLogo(s, 'full', 28) : `<span class="mono-m">${esc(initial(s.name))}</span>${esc(s.name)}`}</div>${nav}</div>
 <div class="am-main"><div class="am-head"><h3>${esc(t('sm.nav1'))}</h3><div class="rowx"><button class="${p}-btn ${p}-btn-outline ${p}-btn-sm">${esc(t('sm.export'))}</button><button class="${p}-btn ${p}-btn-primary ${p}-btn-sm">${esc(t('sm.create'))}</button></div></div>
 <div class="kpis">${kpi(1, '$48,210', '+12.4%', 'success')}${kpi(2, '3,982', '+4.1%', 'success')}${kpi(3, '2.8%', '−0.3%', 'danger')}</div>
 ${R.charts.bars(t, 4)}
@@ -165,15 +188,20 @@ function card(p, t) {
   return `<div class="${p}-card"><h3 class="${p}-card-title">${esc(t('sm.card'))}</h3><p class="${p}-card-desc">${esc(t('sm.card.d'))}</p><div class="${p}-table-wrap"><table class="${p}-table"><thead><tr><th>${esc(t('sm.th1'))}</th><th>${esc(t('sm.th2'))}</th><th class="${p}-right">${esc(t('sm.th3'))}</th></tr></thead><tbody>${rows}</tbody></table></div><div class="${p}-card-footer"><button class="${p}-btn ${p}-btn-ghost">${esc(t('sm.all'))}</button><button class="${p}-btn ${p}-btn-primary">${esc(t('sm.view'))}</button></div></div>`;
 }
 
+/** Each chosen module's markup, in the order of E.MODULES: [{id, html}]. Lets the builder re-render only the modules that changed. */
+function parts(g, s, modules, t, mode) {
+  const c = mode === 'dark' ? g.D : g.L;
+  return E.MODULES.filter((m) => modules.includes(m)).map((m) => ({id: m, html: R[m](g, s, c, t, mode)}));
+}
+const empty = (t) => `<p class="sec-d">${esc(t('mod.empty'))}</p>`;
 /** The sheet body for the chosen modules, in the order of E.MODULES. */
 function render(g, s, modules, t, mode) {
-  const c = mode === 'dark' ? g.D : g.L;
-  const body = E.MODULES.filter((m) => modules.includes(m)).map((m) => R[m](g, s, c, t)).join('\n');
-  return `<div class="sheet ${s.prefix}-root">${body || `<p class="sec-d">${esc(t('mod.empty'))}</p>`}</div>`;
+  const body = parts(g, s, modules, t, mode).map((p) => p.html).join('\n');
+  return `<div class="sheet ${s.prefix}-root">${body || empty(t)}</div>`;
 }
 
-/** Small script that makes the sample switch and tabs respond. */
-const SHEET_JS = `document.addEventListener('click',function(e){var s=e.target.closest('[data-sw]');if(s){s.setAttribute('aria-checked',s.getAttribute('aria-checked')==='true'?'false':'true');}var t=e.target.closest('[role=tab][data-panel]');if(t){var w=t.closest('[data-tabs]');w.querySelectorAll('[role=tab]').forEach(function(b){b.setAttribute('aria-selected',b===t?'true':'false');});w.querySelector('[role=tabpanel]').textContent=t.getAttribute('data-panel');}});`;
+/** Small script that makes the sample switch and tabs respond, and makes in-page links scroll instead of navigating. */
+const SHEET_JS = `document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();var id=a.getAttribute('href').slice(1),el=id&&document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}var s=e.target.closest('[data-sw]');if(s){s.setAttribute('aria-checked',s.getAttribute('aria-checked')==='true'?'false':'true');}var t=e.target.closest('[role=tab][data-panel]');if(t){var w=t.closest('[data-tabs]');w.querySelectorAll('[role=tab]').forEach(function(b){b.setAttribute('aria-selected',b===t?'true':'false');});w.querySelector('[role=tabpanel]').textContent=t.getAttribute('data-panel');}});`;
 
 function fontsHref(s) {
   const all = [...E.FONTS, ...E.MONOS, ...E.CJKS].filter((f) => f.n);
@@ -182,7 +210,8 @@ function fontsHref(s) {
 }
 
 /** CSS the sheet needs: tokens (both themes), components and sheet layout. */
-const css = (g, s) => E.tokensCss(g, s) + E.compCss(s) + TPL.SHEET_CSS;
+const staticCss = (s) => E.compCss(s) + TPL.SHEET_CSS + (TPL.GALLERY_CSS ? TPL.GALLERY_CSS + '\n' : '');
+const css = (g, s) => E.tokensCss(g, s) + staticCss(s);
 
 /** A standalone brand-guidelines page with a light/dark switch. */
 function doc(g, s, modules, t, lang) {
@@ -207,6 +236,6 @@ ${render(g, s, modules, t, 'light')}
 `;
 }
 
-const api = {render, doc, css, fontsHref, SHEET_JS, esc, initial};
+const api = {render, parts, empty, doc, css, staticCss, fontsHref, SHEET_JS, esc, initial};
 if (node) module.exports = api; else root.DSSheet = api;
 })(this);
