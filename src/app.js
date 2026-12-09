@@ -22,7 +22,14 @@ let G = E.generate(S);
 let view = 'preview', mode = 'light', file = 'tokens.css', hist = [], lastPush = 0, built = '';
 if (hot && hot.snapshot) hot.snapshot(() => ({S}));
 
+/* Colour pickers fire `input` on every pointer move while dragging: merge those into one update per frame. */
+let livePatch = null, liveRaf = 0;
+function setLive(patch) {
+  livePatch = {...livePatch, ...patch};
+  if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; const p = livePatch; livePatch = null; if (p) set(p); });
+}
 function set(patch, commit) {
+  if (livePatch) { patch = {...livePatch, ...patch}; livePatch = null; cancelAnimationFrame(liveRaf); liveRaf = 0; }
   const now = Date.now();
   if (commit !== false && now - lastPush > 700) { hist.push(S); if (hist.length > 80) hist.shift(); }
   lastPush = now;
@@ -30,9 +37,13 @@ function set(patch, commit) {
   if (!('style' in patch) && STYLE_KEYS.some((k) => k in patch)) next.style = matchStyle(next);
   apply(E.clean(next));
 }
+/* Saving serialises the whole state (logo included): do it once things settle, not on every drag step. */
+let saveT = 0;
+const persist = () => { clearTimeout(saveT); saveT = 0; store.set('dsb-v2', JSON.stringify(S)); };
+addEventListener('pagehide', () => { if (saveT) persist(); });
 function apply(next) {
   S = next; G = E.generate(S);
-  store.set('dsb-v2', JSON.stringify(S));
+  clearTimeout(saveT); saveT = setTimeout(persist, 300);
   sync(); render(); cedit.refresh();
 }
 
@@ -176,11 +187,11 @@ const cedit = (() => {
   };
   const value = (x) => x.kind === 'role' ? (x.key === 'brand' ? S.brand : G.roles[x.key].hex) : (x.mode === 'dark' ? G.D : G.L)[x.key];
   const isEdited = (x) => x.kind === 'role' ? (x.key !== 'brand' && !G.roles[x.key].auto) : !!S.overrides[x.mode][x.key];
-  const write = (x, hex) => {
-    if (x.kind === 'role') { set(x.key === 'brand' ? {brand: hex} : {[x.key]: hex}); return; }
+  const write = (x, hex, put = set) => {
+    if (x.kind === 'role') { put(x.key === 'brand' ? {brand: hex} : {[x.key]: hex}); return; }
     const o = {...S.overrides[x.mode]};
     if (hex) o[x.key] = hex; else delete o[x.key];
-    set({overrides: {...S.overrides, [x.mode]: o}});
+    put({overrides: {...S.overrides, [x.mode]: o}});
   };
   function place() {
     const box = host().firstElementChild, f = $('pvf');
@@ -235,7 +246,7 @@ ${field('ce-hex', t('f.hex'), `<div class="pt-ctl pt-ctl-md"><span class="pt-ctl
   }
   function onInput(e) {
     if (!cur) return;
-    if (e.target.id === 'ce-pick') write(cur, e.target.value.toLowerCase());
+    if (e.target.id === 'ce-pick') write(cur, e.target.value.toLowerCase(), setLive);
     else if (e.target.id === 'ce-hex') { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) write(cur, v.toLowerCase()); }
   }
   function onClick(e) {
@@ -544,10 +555,11 @@ function onField(e) {
   const el = e.target;
   if (cedit.contains(el)) { cedit.onInput(e); return; }
   if (el.id === 'f-hex') { let v = el.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) set({brand: v.toLowerCase()}); return; }
-  if (el.dataset.role) { set({[el.dataset.role]: el.value}); return; }
+  const put = el.type === 'color' || el.type === 'range' ? setLive : set;
+  if (el.dataset.role) { put({[el.dataset.role]: el.value}); return; }
   if (!el.dataset.k || el.classList.contains('seg')) return;
   if (el.tagName === 'SELECT' && e.type === 'input') return;
-  set({[el.dataset.k]: el.type === 'checkbox' ? el.checked : el.value});
+  put({[el.dataset.k]: el.type === 'checkbox' ? el.checked : el.value});
 }
 document.addEventListener('input', onField);
 document.addEventListener('change', async (e) => {
